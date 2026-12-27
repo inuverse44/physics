@@ -336,6 +336,7 @@ USR の 8 e-fold 前 & 15.000 & 22.492 & $-7.49$ \\
 \begin{itemize}
 \item $g$ が 1 から離れた一定値をとる場合。$\epsilon_2$ が $-6$ 以外の一定値をとる constant-roll がこれに当たる。
 \item $g$ が振動する場合。音速が振動する模型であり、Liu ら~\cite{Liu2026} が量子情報の量で調べている。同論文の要旨はディスコードを扱っていない。
+\item 環境との相互作用で状態が混合になる場合。方程式と de Sitter での見積もりを付録 \ref{app:deco} に示す。
 \item 2 次の作用の外の効果。多成分の場（等曲率ゆらぎ）、Bunch--Davies 以外の初期状態、非ガウス性がこれに当たる。非ガウス性は 3 次の作用を要するので、本稿の枠組みでは計算できない。USR が局所型の $f_{\mathrm{NL}} = 5/2$ を生むこと~\cite{Namjoo2013}、USR から SR への移行が滑らかならこの値が消えること~\cite{Cai2018} が知られている。
 \end{itemize}
 
@@ -693,7 +694,171 @@ $a^\dagger(\eta_0)$ の係数は $\cosh\rho\,w_k + \sinh\rho\,u_k^*$ であり�
 ホライズンを出る前後では $\cos2\varphi_k$ が $-1$ に達していないので、差は $\rho$ より小さくなる。本文の 1.02 はこれに当たる。
 音速の段差では、段差の前は $\rho = 0$、後は $\rho = \tfrac12\ln10$ であり、$\omega = k$ での増分は $\tfrac12\ln10 + \tfrac12\ln10 = \ln10$ となる。
 
-\begin{thebibliography}{9}
+\section{デコヒーレンスを入れた状態の方程式}\label{app:deco}
+本文の計算では $\pm\boldsymbol k$ の状態が純粋なままであると仮定した。
+環境と相互作用すると状態は混合になり、$(r_k, \varphi_k, \theta_k)$ だけでは表せない。
+本付録では状態を場と運動量の共分散で表し、その方程式、純度、ディスコードの式を導く。
+続いて、先行研究の正準変数への変換を与え、超ホライズンでディスコードが残る条件が正準変数の選び方によって変わることを示す。
+音速は $c_s = 1$ とし、演算子は $\omega = k$ で定義する。
+
+\subsection{共分散の方程式}\label{app:cov}
+$v_{\boldsymbol k} = (v_{\mathrm R} + i v_{\mathrm I})/\sqrt2$、$p_{\boldsymbol k} = (p_{\mathrm R} + i p_{\mathrm I})/\sqrt2$ のように、場と運動量を実部と虚部に分ける。
+実部と虚部はどちらも \eqref{eq:A-H} のハミルトニアンに従い、互いに独立である。
+以下では一方だけを考え、添字を省いて $[v, p] = i$ とする。
+
+環境は場 $v$ に線形に結合するとし、密度行列は Lindblad 方程式~\cite{MartinMicheliVennin2022}
+\begin{equation}
+\rho' = -i[H, \rho] - \frac{\Gamma_{\mathrm{env}}}{2}\left[v, [v, \rho]\right] \label{eq:D-lindblad}
+\end{equation}
+に従うとする。$\Gamma_{\mathrm{env}}(\eta) \ge 0$ は環境との結合の強さである。
+演算子 $O$ の期待値は
+\begin{equation}
+\langle O\rangle' = i\langle[H, O]\rangle - \frac{\Gamma_{\mathrm{env}}}{2}\left\langle\left[v, [v, O]\right]\right\rangle
+\end{equation}
+に従う。$[v, [v, O]]$ は $O = v^2$ と $O = \{v, p\}$ では 0、$O = p^2$ では $[v, 2ip] = -2$ である。
+\eqref{eq:A-eom} と合わせて
+\begin{align}
+\langle v^2\rangle' &= \langle\{v, p\}\rangle + 2\lambda\langle v^2\rangle,\\
+\langle\{v, p\}\rangle' &= 2\langle p^2\rangle - 2k^2\langle v^2\rangle,\\
+\langle p^2\rangle' &= -k^2\langle\{v, p\}\rangle - 2\lambda\langle p^2\rangle + \Gamma_{\mathrm{env}} \label{eq:D-pp}
+\end{align}
+を得る。環境との結合が直接増やすのは運動量の分散だけである。
+
+共分散行列 $\gamma$ を、真空で単位行列になるように
+\begin{equation}
+\gamma_{11} = 2k\langle v^2\rangle,\qquad
+\gamma_{12} = \langle\{v, p\}\rangle,\qquad
+\gamma_{22} = \frac{2}{k}\langle p^2\rangle \label{eq:D-gdef}
+\end{equation}
+と定義する。上の 3 本の式を $\gamma$ で書き、両辺を $aH$ で割って $q = k/(aH)$、$g = \lambda/(aH)$ を用いると
+\begin{align}
+\frac{d\gamma_{11}}{dN} &= 2q\gamma_{12} + 2g\gamma_{11}, \label{eq:D-g11}\\
+\frac{d\gamma_{12}}{dN} &= q\left(\gamma_{22} - \gamma_{11}\right), \label{eq:D-g12}\\
+\frac{d\gamma_{22}}{dN} &= -2q\gamma_{12} - 2g\gamma_{22} + S,\qquad S \equiv \frac{2\Gamma_{\mathrm{env}}}{k\,aH} \label{eq:D-g22}
+\end{align}
+となる。方程式は $\gamma$ について線形であり、\eqref{eq:phi} にある $r_k \to 0$ での発散がない。
+
+\subsection{純度}\label{app:purity}
+$\det\gamma = \gamma_{11}\gamma_{22} - \gamma_{12}^2$ を $N$ で微分し、\eqref{eq:D-g11}--\eqref{eq:D-g22} を代入する。
+$g$ の項は $2g\gamma_{11}\gamma_{22} - 2g\gamma_{11}\gamma_{22}$、$q$ の項は $2q\gamma_{12}(\gamma_{22} - \gamma_{11}) - 2q\gamma_{12}(\gamma_{22} - \gamma_{11})$ として打ち消し合い、
+\begin{equation}
+\frac{d}{dN}\det\gamma = S\gamma_{11} \label{eq:D-det}
+\end{equation}
+が残る。右辺は負にならないので、$\det\gamma$ は 1 から始まって減ることがない。
+1 自由度のガウス状態の純度は $1/\sqrt{\det\gamma}$ である。
+$\pm\boldsymbol k$ の状態は実部と虚部の積なので、その純度は
+\begin{equation}
+\operatorname{Tr}\rho^2 = \frac{1}{\det\gamma} \label{eq:D-purity}
+\end{equation}
+となる。
+
+\subsection{混合状態のスクイーズパラメータ}\label{app:mixr}
+$\pm\boldsymbol k$ の演算子は、実部と虚部の消滅演算子を用いて $a_{\pm\boldsymbol k} = (a_{\mathrm R} \pm i a_{\mathrm I})/\sqrt2$ と書ける。
+実部と虚部の共分散は等しいので
+\begin{equation}
+2\langle a^\dagger_{\boldsymbol k}a_{\boldsymbol k}\rangle + 1 = \frac{\gamma_{11} + \gamma_{22}}{2} \equiv \sigma,\qquad
+\langle a_{\boldsymbol k}a_{-\boldsymbol k}\rangle = \frac{\gamma_{11} - \gamma_{22}}{4} + \frac{i}{2}\gamma_{12},\qquad
+\langle a_{\boldsymbol k}a_{\boldsymbol k}\rangle = \langle a^\dagger_{\boldsymbol k}a_{-\boldsymbol k}\rangle = 0 \label{eq:D-aa}
+\end{equation}
+である。純粋状態では \eqref{eq:A-param} より $\langle a_{\boldsymbol k}a_{-\boldsymbol k}\rangle = u_kw_k = -\tfrac12e^{2i\varphi_k}\sinh2r_k$ であり、$\sigma = \cosh2r_k$ となる。
+混合状態では、全体に $\sqrt{\det\gamma}$ を掛けた
+\begin{align}
+\gamma_{11} &= \sqrt{\det\gamma}\left(\cosh2r_k - \cos2\varphi_k\sinh2r_k\right),\\
+\gamma_{22} &= \sqrt{\det\gamma}\left(\cosh2r_k + \cos2\varphi_k\sinh2r_k\right),\\
+\gamma_{12} &= -\sqrt{\det\gamma}\,\sin2\varphi_k\sinh2r_k
+\end{align}
+によって $r_k$ と $\varphi_k$ を定義する~\cite[式 (2.20)]{MicheliOshimaTakahashi2025}。
+逆に解くと
+\begin{equation}
+\sinh2r_k = \frac{1}{\sqrt{\det\gamma}}\sqrt{\left(\frac{\gamma_{11} - \gamma_{22}}{2}\right)^2 + \gamma_{12}^2},\qquad
+\cosh2r_k = \frac{\sigma}{\sqrt{\det\gamma}} \label{eq:D-r}
+\end{equation}
+である。数値計算では、$r_k$ が小さいときに桁落ちしない $\sinh2r_k$ の式を用いる。
+
+\subsection{混合状態のディスコード}\label{app:mixdisc}
+\eqref{eq:D-aa} より、$+\boldsymbol k$ と $-\boldsymbol k$ の 2 モードの共分散行列は、対角の $2\times2$ のブロックがどちらも $\sigma\mathbf 1$ であり、非対角のブロックの行列式は
+\begin{equation}
+-4\left|\langle a_{\boldsymbol k}a_{-\boldsymbol k}\rangle\right|^2 = -\left(\sigma^2 - \det\gamma\right)
+\end{equation}
+である。これを Adesso と Datta の式~\cite[式 (3)--(4)]{AdessoDatta2010} に代入する。
+同論文の記号では $A = B = \sigma^2$、$C = -(\sigma^2 - \det\gamma)$、$D = (\det\gamma)^2$ となり、2 つのシンプレクティック固有値はどちらも $\sqrt{\det\gamma}$ である。
+同論文の式は、条件 $(D - AB)^2 \le (1 + B)C^2(A + D)$ が満たされるかどうかで 2 つの場合に分かれる。
+この条件に上の値を代入すると $0 \le \sigma^2(1 - \det\gamma)^2$ となり、つねに満たされる。
+したがって条件が満たされる場合の式だけを使えばよい。
+この式から、一方のモードを測定した後に残るモードの共分散行列は、行列式が $[(\sigma + \det\gamma)/(\sigma + 1)]^2$ となる。
+まとめると
+\begin{align}
+\delta_k &= F(\sigma) - 2F\!\left(\sqrt{\det\gamma}\right) + F\!\left(\frac{\sigma + \det\gamma}{\sigma + 1}\right), \label{eq:D-disc}\\
+F(x) &= \frac{x+1}{2}\log_2\frac{x+1}{2} - \frac{x-1}{2}\log_2\frac{x-1}{2}
+\end{align}
+を得る。この式は \cite[式 (28)]{MartinMicheliVennin2022} を $\pm\boldsymbol k$ の分け方で書いたものと一致する。
+$\det\gamma = 1$ では第 2 項と第 3 項が $F(1) = 0$ となり、$F(\cosh2r_k)$ は \eqref{eq:discord} に戻る。
+
+$\sigma$ と $\det\gamma$ がともに 1 より十分大きいとき、$F(x) \simeq \log_2(x/2) + 1/\ln2$ を用いて
+\begin{equation}
+\delta_k \simeq
+\begin{cases}
+\log_2\dfrac{2\sigma}{\det\gamma} - \dfrac{1}{\ln2} & (\sigma \gg \det\gamma)\\[2ex]
+\dfrac{1}{\ln2}\left(\dfrac{\sigma}{\det\gamma} - \dfrac1\sigma\right) & (\sigma \ll \det\gamma)
+\end{cases} \label{eq:D-discasym}
+\end{equation}
+となる。ディスコードが残るかどうかは $\sigma$ と $\det\gamma$ の比で決まる。
+
+\subsection{交差項のない正準変数への変換}\label{app:lit}
+先行研究~\cite{MartinMicheliVennin2022,MicheliOshimaTakahashi2025} は運動量を $\tilde p = v'$ と選び、交差項 $\lambda vp$ のないハミルトニアン $\tilde H = \tfrac12\tilde p^2 + \tfrac12(k^2 - z''/z)v^2$ を用いる。
+本稿の運動量とは $\tilde p = p + \lambda v$ の関係にある。
+この変数で定義した量に $\tilde{\ }$ を付けると、\eqref{eq:D-gdef} から
+\begin{equation}
+\tilde\gamma_{11} = \gamma_{11},\qquad
+\tilde\gamma_{12} = \gamma_{12} + \frac gq\gamma_{11},\qquad
+\tilde\gamma_{22} = \gamma_{22} + \frac{2g}{q}\gamma_{12} + \frac{g^2}{q^2}\gamma_{11} \label{eq:D-lit}
+\end{equation}
+を得る（$\lambda/k = g/q$）。
+$\det\tilde\gamma = \det\gamma$ であり、純度は運動量の選び方によらない。
+一方、$r_k$ とディスコードは運動量の選び方に依存する。
+運動量が変わると消滅演算子 \eqref{eq:A-adef} が変わり、それに伴って $+\boldsymbol k$ と $-\boldsymbol k$ への分け方と $\sigma$ が変わるからである。
+Lindblad 方程式の環境の項は $v$ だけを含むので、どちらの変数でも同じ形である。
+
+\subsection{de Sitter での見積もり}\label{app:decods}
+先行研究と同じ結合
+\begin{equation}
+\Gamma_{\mathrm{env}} = k_\Gamma^2\left(\frac{a}{a_*}\right)^{\nu-3}\Theta(1 - q) \label{eq:D-coupling}
+\end{equation}
+を用いる。指数 $\nu$ は文献では $p$ と書かれるが、本稿では運動量と区別するため $\nu$ と書く。
+$a_*$ は $k$ がホライズンを出るときの $a$、$\Theta$ は階段関数である。
+de Sitter では $a/a_* = 1/q$、$g = 1$ であり、$\kappa \equiv k_\Gamma/k$ として $q < 1$ で $S = 2\kappa^2q^{4-\nu}$ となる。
+
+$S = 0$ の解は \ref{app:ds} のモード関数から
+\begin{equation}
+\gamma_{11} = 1 + \frac{1}{q^2},\qquad \gamma_{12} = -\frac1q,\qquad \gamma_{22} = 1 \label{eq:D-dspure}
+\end{equation}
+であり、\eqref{eq:D-lit} から $\tilde\gamma_{22} = 1 - 1/q^2 + 1/q^4$ となる。
+以下では $2 < \nu < 6$ とし、$q \ll 1$ の先頭の次数だけを見る。
+この範囲では、$S$ による $\gamma_{11}$ の補正はホライズンを出た直後の寄与でほぼ決まる。このため $\gamma_{11} \propto q^{-2}$ のまま係数だけが変わる。
+\eqref{eq:D-det} を $dN = -dq/q$ で積分すると
+\begin{equation}
+\det\gamma \propto \int_q^1 \frac{dq'}{q'}\,q'^{\,4-\nu}q'^{-2} \propto q^{2-\nu}
+\end{equation}
+である。
+本稿の変数では $\sigma \simeq \gamma_{11}/2 \propto q^{-2}$、交差項のない変数では $\tilde\sigma \simeq \gamma_{11}/(2q^2) \propto q^{-4}$ なので
+\begin{equation}
+\frac{\sigma}{\det\gamma} \propto a^{4-\nu},\qquad
+\frac{\tilde\sigma}{\det\gamma} \propto a^{6-\nu} \label{eq:D-threshold}
+\end{equation}
+を得る。
+\eqref{eq:D-discasym} より、超ホライズンでディスコードが残る条件は、交差項のない変数では $\nu < 6$、本稿の変数では $\nu < 4$ である。
+前者は \cite[5.2.2 節]{MartinMicheliVennin2022} の結論と一致する。
+$4 < \nu < 6$ では、同じ状態のディスコードが、交差項のない変数では増え続け、本稿の変数では 0 に近づく。
+
+スクイーズパラメータは \eqref{eq:D-r} の $\cosh2r_k = \sigma/\sqrt{\det\gamma}$ から
+\begin{equation}
+\frac{dr_k}{dN} \simeq \frac{6 - \nu}{4},\qquad
+\frac{d\tilde r_k}{dN} \simeq \frac{10 - \nu}{4} \label{eq:D-rslope}
+\end{equation}
+となる。純粋状態では $dr_k/dN = 1$、$d\tilde r_k/dN = 2$ なので、$\nu > 2$ ではどちらの変数でもデコヒーレンスによって $r_k$ の増え方が遅くなる。
+$\tilde r_k$ の傾きは \cite[式 (3.19)]{MicheliOshimaTakahashi2025} と一致する。
+
+\begin{thebibliography}{99}
 \raggedright
 \bibitem{MartinVennin2016} J.~Martin and V.~Vennin, ``Quantum Discord of Cosmic Inflation: Can we Show that CMB Anisotropies are of Quantum-Mechanical Origin?'', Phys.\ Rev.\ D \textbf{93}, 023505 (2016), \href{https://arxiv.org/abs/1510.04038}{arXiv:1510.04038}.
 \bibitem{GarrigaMukhanov1999} J.~Garriga and V.~F.~Mukhanov, ``Perturbations in k-inflation'', Phys.\ Lett.\ B \textbf{458}, 219 (1999), \href{https://arxiv.org/abs/hep-th/9904176}{arXiv:hep-th/9904176}.
@@ -702,5 +867,8 @@ $a^\dagger(\eta_0)$ の係数は $\cosh\rho\,w_k + \sinh\rho\,u_k^*$ であり�
 \bibitem{Cai2018} Y.-F.~Cai, X.~Chen, M.~H.~Namjoo, M.~Sasaki, D.-G.~Wang, and Z.~Wang, ``Revisiting non-Gaussianity from non-attractor inflation models'', \href{https://arxiv.org/abs/1712.09998}{arXiv:1712.09998}.
 \bibitem{Raveendran2022} R.~N.~Raveendran, K.~Parattu, and L.~Sriramkumar, ``Enhanced power on small scales and evolution of quantum state of perturbations in single and two field inflationary models'', Gen.\ Relativ.\ Gravit.\ (2022), \href{https://arxiv.org/abs/2206.05760}{arXiv:2206.05760}.
 \bibitem{Liu2026} S.-C.~Liu, L.-H.~Liu, B.~Li, H.-Q.~Zhang, and P.-Z.~He, ``Quantum-information diagnostics of cosmological perturbations with nontrivial sound speed in inflation'', \href{https://arxiv.org/abs/2604.21755}{arXiv:2604.21755}.
+\bibitem{MartinMicheliVennin2022} J.~Martin, A.~Micheli, and V.~Vennin, ``Discord and decoherence'', \href{https://arxiv.org/abs/2112.05037}{arXiv:2112.05037}.
+\bibitem{MicheliOshimaTakahashi2025} A.~Micheli, Y.~Oshima, and T.~Takahashi, ``Quantum state of interacting primordial inhomogeneities: de-squeezing and decoherence'', \href{https://arxiv.org/abs/2512.17622}{arXiv:2512.17622}.
+\bibitem{AdessoDatta2010} G.~Adesso and A.~Datta, ``Quantum versus classical correlations in Gaussian states'', \href{https://arxiv.org/abs/1003.4979}{arXiv:1003.4979}.
 \end{thebibliography}
 \end{document}
