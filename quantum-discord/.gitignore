@@ -1,0 +1,15 @@
+# 公開するのは numerics/・lean/・tex/ の models.tex と models.pdf だけ（記事の本文は入れない）
+/*
+!/.gitignore
+!/README.md
+!/numerics/
+!/tex/
+!/lean/
+!/docs/
+docs/*
+!docs/adr/
+numerics/target/
+numerics/out/
+tex/*
+!tex/models.tex
+!tex/models.pdf
