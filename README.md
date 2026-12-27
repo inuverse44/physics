@@ -7,7 +7,7 @@ Martin & Vennin (2016) の方程式 (30)–(32) を数値的に解き、スク�
 | フォルダ・ファイル | 中身 |
 |---|---|
 | `numerics/` | Rust の数値計算（Radau IIA）と、CSV から図を描く matplotlib のスクリプト。使い方と結果は `numerics/README.md` |
-| `lean/` | de Sitter の厳密解（`Squeeze/DeSitter.lean`）と Riccati 形の式（`Squeeze/Riccati.lean`）の Lean 4 による証明（Mathlib）。`lake build` で検査 |
+| `lean/` | de Sitter の厳密解（`Squeeze/DeSitter.lean`）、Riccati 形の式（`Squeeze/Riccati.lean`）、デコヒーレンスを入れたときの det γ の式とディスコードの純粋極限（`Squeeze/Decoherence.lean`、`tex/models.tex` の付録 B）の Lean 4 による証明（Mathlib）。`lake build` で検査 |
 | `tex/models.tex` | 模型の整理と導出の文書（LuaLaTeX。図は `numerics/fig/` を読む） |
 | `tex/models.pdf` | `models.tex` を組んだ PDF |
 
