@@ -5,6 +5,9 @@
 !/numerics/
 !/tex/
 !/lean/
+!/docs/
+docs/*
+!docs/adr/
 numerics/target/
 numerics/out/
 tex/*
