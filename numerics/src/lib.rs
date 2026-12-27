@@ -5,6 +5,8 @@
 
 use std::f64::consts::LN_2;
 
+pub mod models;
+
 /// 常微分方程式 y' = f(t, y)
 pub trait Ode {
     fn dim(&self) -> usize;

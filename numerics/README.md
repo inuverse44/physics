@@ -12,10 +12,14 @@ cargo build --release
 ./target/release/decoherence check                       # デコヒーレンスの検算（ADR 001 の 4 つと、源の項の求積、振った範囲の求積と許容誤差による検算）。out/summary_decoherence_check.txt
 ./target/release/decoherence run 5 1                     # de Sitter で p = 5、k_Γ/k = 1。out/decoherence_ds_p5_kappa1.csv（_lit の列は交差項のない表示、tex/models.tex の付録 B）
 ./target/release/decoherence scan                        # p = 0〜8、k_Γ/k = 1e-4〜10 の 3321 点。out/decoherence_ds_scan.csv（約 25 秒、4 スレッド）
+./target/release/decoherence model starobinsky_usr 3 0.1 1e-12  # ポテンシャルの模型に環境を入れる（p = 3、k_Γ/k = 0.1、rtol）。c_s = 1 の模型だけ。out/decoherence_starobinsky_usr_p3_kappa0.1.csv
+./target/release/decoherence check-model                 # その検算（ADR 002、約 20 秒）。out/summary_decoherence_check_model.txt
+uv run -q --with scipy --with numpy python check_decoherence_model.py  # 別のプログラムでの検算。先に model を starobinsky・starobinsky_usr × p = 1, 3, 5, 7 × k_Γ/k = 0.01, 0.1, 1、rtol 1e-12 で実行する（1e-10 では γ12 の 1 点が 1.005e-6 でしきい値を超える）
 uv run -q --with matplotlib python -I plot_desitter.py   # fig/desitter.png
 uv run -q --with matplotlib python -I plot_figures.py      # fig/rpt_<model>.png・discord_models.png・compare_models.png
 uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.png（記事の図：article_models.png に ε_H・ε_2・δ、article_potentials.png にポテンシャル）
 uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.png・decoherence_kappa.png・decoherence_map.png（先に run を p = 1, 3, 5, 7 の k_Γ/k = 1 と、p = 5 の k_Γ/k = 0.01, 0.0001 で、続けて scan を実行する。図では p を ν、k_Γ/k を κ と書く）
+uv run -q --with matplotlib python -I plot_decoherence_model.py  # fig/decoherence_usr.png（上と同じ model の出力を読む）
 ```
 
 ## 中身
@@ -24,12 +28,14 @@ uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.
 |---|---|
 | `src/lib.rs` | 3 段 Radau IIA（Newton 法、刻みは半歩 2 歩との差で）、積分の繰り返し、ディスコード（論文の式 (44)）、2×2 の固有値 |
 | `src/bin/desitter.rs` | de Sitter の方程式・解析的ヤコビアン・厳密解 (33)–(35) |
-| `src/bin/inflation.rs` | モデルを V(φ) か ε_H(N) で与え、背景とスクイーズを N で一緒に解く。ヤコビアンは中心差分 |
+| `src/models.rs` | 背景のモデルの定義（V(φ) か ε_H(N)）。inflation と decoherence の両方から使う |
+| `src/bin/inflation.rs` | `src/models.rs` のモデルを選び、背景とスクイーズを N で一緒に解く。ヤコビアンは中心差分 |
 | `src/bin/exact_c.rs` | g < 0 の検算。厳密な USR（z ∝ η²）の解析解と比べる |
 | `src/bin/check_rotation.rs` | USR で φ が π/2 から π/4 へ回る間の r の減少を、保存量 e^{2r} sin2φ による予想と比べる。`./target/release/check_rotation out/starobinsky92.csv 3.3`（2 つ目の引数は USR の始まりの N − N_exit。その 0.3 e-fold 前の行を USR 直前の値として使う）。tex/models.tex の付録 A.5 の表の数値 |
-| `src/bin/decoherence.rs` | 環境と相互作用する状態を共分散行列で解く（de Sitter、docs/adr/001）。純度・r・φ・ディスコードを 2 つの正準表示で出す |
+| `src/bin/decoherence.rs` | 環境と相互作用する状態を共分散行列で解く（de Sitter は docs/adr/001、ポテンシャルのモデルは docs/adr/002）。純度・r・φ・ディスコードを 2 つの正準表示で出す |
 | `plot_desitter.py`・`plot_figures.py` | CSV を読み、数値解（青の実線）と比べる相手（黒の点線）を重ねて描く |
-| `plot_decoherence.py` | デコヒーレンスの 3 枚の図（tex/models.tex の「環境との相互作用」の節） |
+| `plot_decoherence.py`・`plot_decoherence_model.py` | デコヒーレンスの図（tex/models.tex の「環境との相互作用」の 2 つの節） |
+| `check_decoherence_model.py` | ポテンシャルのモデルの検算。背景も含めて scipy で解き直し、過去向きの基本解と源の積分で γ を求めて比べる |
 
 ## 結果（2026-12-03、k = 1、−kη = 10² → 10⁻²⁰）
 
@@ -79,7 +85,7 @@ uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.
 - V ∝ (1 − e^{−√(2/3)φ})²、φ0 = 6。k は ε₁ = 1 の 50 e-fold 前に出る（ε₁ ≈ 2e−4）
 - 終わりの r = 54.1160847144（同じ q の de Sitter では 49.287）、δ = 155.59（de Sitter 141.66）。rtol 1e−8・1e−10・1e−12 で 3e−10 以内。Mukhanov–Sasaki を直接解いた結果との r の相対差は最大 3.7e−8
 - eps_usr_long（USR を出てから 50 e-fold 後まで）：終わりの r = 43.390、de Sitter 49.997 との差 −6.61 は eps_usr と同じ
-- starobinsky_usr：R² の V に、V が一定の区間 [φ1, φ1 + L] を挟む（ψ = φ − clip(φ − φ1)、V = V_R²(ψ)、端は幅 1e−4 でなめらかに）。φ1 = 5.03、L = 0.00962（入る時の |φ_N|/3 ≈ 0.0096 のすぐ手前）。USR（ε₂ < −3）は出てから 3.11〜4.98 e-fold、ε_H の最小 5.6e−9
+- starobinsky_usr：R² の V に、V が一定の区間 [φ1, φ1 + L] を挟む（ψ = φ − clip(φ − φ1)、V = V_R²(ψ)、端は幅 1e−4 でなめらかに）。φ1 = 5.03、L = 0.00962（摩擦だけで進める距離 |φ_N|/3 ≈ 0.0090 より少し長い。場は φ − φ1 ≈ 6e−4 でほぼ止まり、端の丸みに残る小さい勾配で出る）。USR（ε₂ < −3）は出てから 3.11〜4.98 e-fold、ε_H の最小 5.6e−9
   - 区間を出ると ε_H がスローロールの値に戻り、そのとき ε₂ が最大 +23 になる。終わりの r = 53.660（de Sitter 49.288、区間なしの R² 54.116）。rtol 1e−8・1e−10・1e−12 で 2e−7 以内、Mukhanov–Sasaki 直接との r の相対差 4e−8
   - L のわずかな違いで結果が大きく変わる：0.0094→USR 2.0 e-fold、0.0096 を越えると場がほぼ止まり、USR の後に数十 e-fold 余分にかかる
 
@@ -89,3 +95,10 @@ uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.
 - 時間が十分たった後にディスコードが残る境：今の表示で p = 4、交差項のない表示で p = 6。k_Γ/k は境の位置を 1/(N − N_exit) に比例してずらす
 - N − N_exit = 15、p = 5、k_Γ/k = 1：純度 4.0e−20、δ = 3.3e−7 ビット（今の表示）、20.78 ビット（交差項のない表示）
 - δ の丸め誤差は約 1e−14 ビット。それより小さい値は 0 や負になるので、図では 1e−4 未満を切り捨てる
+
+## 結果：平らな区間のあるモデルのデコヒーレンス（2026-12-27、decoherence model）
+
+- 数値と図は tex/models.tex の「環境との相互作用：平らな区間のある模型」の節。starobinsky_usr と、区間のない starobinsky を比べた
+- 平らな区間の間は γ11 が小さくなり、純度の低下がほとんど止まる（p = 3、k_Γ/k = 0.1 の det γ − 1 は N − N_exit = 4〜6 で 0.61 のまま。区間なしでは 1.3 → 10.2）
+- 終点での δ の差（区間あり − 区間なし、k_Γ/k = 1）：環境なし −1.32 ビット、p = 1 で −1.27、p = 3 で +0.002。p が大きいと純度が後の時刻で決まり、区間の影響が消える
+- p = 7 では、Newton 法のヤコビアンに背景 → γ の結合を入れると N − N_exit ≈ 16 で収束しなくなり、刻みが縮み続けた。この結合は残差にだけ入れ、ヤコビアンからは外してある（解は変わらない）
