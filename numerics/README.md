@@ -9,6 +9,8 @@ cargo build --release
 ./target/release/desitter                                # out/desitter.csv、out/summary_desitter.txt
 ./target/release/inflation m2phi2 1e-10                  # out/<model>.csv、out/summary_<model>.txt（model: m2phi2 | starobinsky（R²）| starobinsky92 | eps_usr | eps_usr_long（eps_usr を出てから 50 e-fold 後まで）| starobinsky_usr（R² に V 一定の区間）| eps_usr_in（USR の間に出る k）| eps_usr_early（USR の 8 e-fold 前に出る k）| cs_const | cs_step | cs_none、引数 2 は rtol。eps_usr_in・eps_usr_early は Raveendran ら 2022 との比較用、tex/models.tex の 6.2 節）
 ./target/release/exact_c -2                              # z'/z = −c/η の厳密解との比べ（c = 1 が de Sitter、−2 が厳密な USR）
+./target/release/decoherence check                       # デコヒーレンスの検算（ADR 001 の 4 つと、源の項の求積による検算）。out/summary_decoherence_check.txt
+./target/release/decoherence run 5 1                     # de Sitter で p = 5、k_Γ/k = 1。out/decoherence_ds_p5_kappa1.csv（_lit の列は交差項のない表示、tex/models.tex の付録 B）
 uv run -q --with matplotlib python -I plot_desitter.py   # fig/desitter.png
 uv run -q --with matplotlib python -I plot_figures.py      # fig/rpt_<model>.png・discord_models.png・compare_models.png
 uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.png（記事の図：article_models.png に ε_H・ε_2・δ、article_potentials.png にポテンシャル）
@@ -23,6 +25,7 @@ uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.
 | `src/bin/inflation.rs` | モデルを V(φ) か ε_H(N) で与え、背景とスクイーズを N で一緒に解く。ヤコビアンは中心差分 |
 | `src/bin/exact_c.rs` | g < 0 の検算。厳密な USR（z ∝ η²）の解析解と比べる |
 | `src/bin/check_rotation.rs` | USR で φ が π/2 から π/4 へ回る間の r の減少を、保存量 e^{2r} sin2φ による予想と比べる。`./target/release/check_rotation out/starobinsky92.csv 3.3`（2 つ目の引数は USR の始まりの N − N_exit。その 0.3 e-fold 前の行を USR 直前の値として使う）。tex/models.tex の付録 A.5 の表の数値 |
+| `src/bin/decoherence.rs` | 環境と相互作用する状態を共分散行列で解く（de Sitter、docs/adr/001）。純度・r・φ・ディスコードを 2 つの正準表示で出す |
 | `plot_desitter.py`・`plot_figures.py` | CSV を読み、数値解（青の実線）と比べる相手（黒の点線）を重ねて描く |
 
 ## 結果（2026-12-03、k = 1、−kη = 10² → 10⁻²⁰）

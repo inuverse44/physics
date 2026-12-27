@@ -215,3 +215,126 @@ pub fn eigen2(a: f64, b: f64, c: f64, d: f64) -> ((f64, f64), (f64, f64)) {
         ((tr / 2.0, s), (tr / 2.0, -s))
     }
 }
+
+pub struct CovOde<G, Q, S> {
+    pub g: G,
+    pub q: Q,
+    pub source: S,
+}
+
+impl<G, Q, S> Ode for CovOde<G, Q, S>
+where
+    G: Fn(f64) -> f64,
+    Q: Fn(f64) -> f64,
+    S: Fn(f64) -> f64,
+{
+    fn dim(&self) -> usize {
+        4
+    }
+
+    fn f(&self, n: f64, y: &[f64]) -> Vec<f64> {
+        let g = (self.g)(n);
+        let q = (self.q)(n);
+        let s = (self.source)(n);
+        let (g11, g12, g22) = (y[0], y[1], y[2]);
+        vec![
+            2.0 * q * g12 + 2.0 * g * g11,
+            q * (g22 - g11),
+            -2.0 * q * g12 - 2.0 * g * g22 + s,
+            s * g11,
+        ]
+    }
+
+    fn jac(&self, n: f64, _y: &[f64]) -> Vec<Vec<f64>> {
+        let g = (self.g)(n);
+        let q = (self.q)(n);
+        let s = (self.source)(n);
+        vec![
+            vec![2.0 * g, 2.0 * q, 0.0, 0.0],
+            vec![-q, 0.0, q, 0.0],
+            vec![0.0, -2.0 * q, -2.0 * g, 0.0],
+            vec![s, 0.0, 0.0, 0.0],
+        ]
+    }
+}
+
+pub fn gamma_from_r_phi(r: f64, phi: f64) -> [f64; 4] {
+    let ch = (2.0 * r).cosh();
+    let sh = (2.0 * r).sinh();
+    let (s2, c2) = (2.0 * phi).sin_cos();
+    [ch - c2 * sh, -s2 * sh, ch + c2 * sh, 0.0]
+}
+
+pub fn gamma_to_r_phi(g: &[f64]) -> (f64, f64, f64) {
+    let delta = 1.0 + g[3];
+    let sqrt_d = delta.sqrt();
+    let diff_half = 0.5 * (g[0] - g[2]);
+    let c = diff_half.hypot(g[1]);
+    let r = 0.5 * (c / sqrt_d).asinh();
+    let phi = 0.5 * (-g[1]).atan2(-diff_half);
+    (r, phi, delta)
+}
+
+pub fn gamma_to_lit(g: &[f64], g_over_q: f64) -> [f64; 4] {
+    let g11 = g[0];
+    let g12_lit = g[1] + g_over_q * g11;
+    let delta = 1.0 + g[3];
+    let g22_lit = (delta + g12_lit * g12_lit) / g11;
+    [g11, g12_lit, g22_lit, g[3]]
+}
+
+pub fn h_entropy(n: f64) -> f64 {
+    if n <= 0.0 {
+        return 0.0;
+    }
+    (n.ln_1p() + n * (1.0 / n).ln_1p()) / LN_2
+}
+
+pub fn f_entropy(x: f64) -> f64 {
+    h_entropy(0.5 * (x - 1.0))
+}
+
+pub fn discord_cd(c: f64, d: f64) -> f64 {
+    let delta = 1.0 + d;
+    let sqrt_d = delta.sqrt();
+    let s = (delta + c * c).sqrt();
+    let n_s = (d + c * c) / (2.0 * (s + 1.0));
+    let n_d = d / (2.0 * (sqrt_d + 1.0));
+    let n_3 = d / (2.0 * (s + 1.0));
+    h_entropy(n_s) - 2.0 * h_entropy(n_d) + h_entropy(n_3)
+}
+
+pub fn discord_cov(g: &[f64]) -> f64 {
+    let c = (0.5 * (g[0] - g[2])).hypot(g[1]);
+    discord_cd(c, g[3])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn f_entropy_matches_discord() {
+        for &r in &[1e-3, 1e-2, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0] {
+            let d_ref = discord(r);
+            let d_cov = discord_cd((2.0 * r).sinh(), 0.0);
+            let rel = ((d_cov - d_ref) / d_ref).abs();
+            assert!(rel <= 1e-12, "r={r}, rel={rel}");
+        }
+    }
+
+    #[test]
+    fn gamma_r_phi_roundtrip() {
+        for &r in &[1e-3, 0.1, 1.0, 5.0, 12.0] {
+            for &phi in &[-1.2, -0.3, 0.0, 0.4, 1.1] {
+                let g = gamma_from_r_phi(r, phi);
+                let (r2, phi2, delta) = gamma_to_r_phi(&g);
+                assert!(((r2 - r) / r).abs() <= 1e-12, "r={r}, r2={r2}");
+                assert!((delta - 1.0).abs() <= 1e-15);
+                let d2p = ((2.0 * phi2).cos() - (2.0 * phi).cos())
+                    .hypot((2.0 * phi2).sin() - (2.0 * phi).sin());
+                assert!(d2p <= 1e-12, "phi={phi}, phi2={phi2}, d2p={d2p}");
+            }
+        }
+    }
+}
