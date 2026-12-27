@@ -20,6 +20,7 @@ Martin と Vennin~\cite{MartinVennin2016} のスクイーズパラメータの�
 本稿では de Sitter、$m^2\phi^2$、Starobinsky (1992) の折れ線ポテンシャル、$\epsilon_H(N)$ を直接与える ultra-slow-roll (USR)、音速 $c_s$ が一定の場合と段差をもつ場合を、$g$ の形で分類して整理する。
 超ホライズンでは $g$ の符号がスクイーズ角 $\varphi_k$ の安定点を決め、$g>0$ では $r_k$ が $g$ の積分だけ増え、$g<0$ の区間では $\varphi_k$ が回る間に $r_k$ が減る。
 音速の段差では、$r_k$ の増分が演算子の定義に用いる振動数 $\omega$ の選び方に依存し、$\omega = c_s k$ では $\tfrac12\ln(c_{s,1}/c_{s,2})$、$\omega = k$ では $\ln(c_{s,1}/c_{s,2})$ となる。
+また、de Sitter で環境との相互作用によるデコヒーレンスを入れ、結合の時間変化の指数と強さを変えて、量子ディスコードが残る範囲を調べる。
 \end{abstract}
 \clearpage
 \tableofcontents
@@ -281,6 +282,104 @@ $\omega = c_s k$ はホライズンの十分内側で $r_k \to 0$ となる唯�
 \caption{演算子の定義による $r_k$ の差。上が $c_s$ 一定、下が段差。右の点線は $\rho = \tfrac12\ln(1/c_s)$ である。}\label{fig:basis}
 \end{figure}
 
+\subsection{環境との相互作用：de Sitter でのデコヒーレンス}\label{sec:deco}
+ここまでは $\pm\boldsymbol k$ の状態が純粋であるとした。
+本節では de Sitter 時空で場 $v$ が環境と相互作用する場合を調べる。
+状態は場と運動量の共分散 $\gamma$ で表し、その方程式 \eqref{eq:D-g11}--\eqref{eq:D-g22} を解いた。
+環境との結合の強さは \eqref{eq:D-coupling} とした。これを決めるパラメータは時間変化の指数 $\nu$（文献の $p$）と、ホライズンを出る時点での強さ $\kappa = k_\Gamma/k$ の 2 つである。
+結合はホライズンを出た後にだけ働く。
+
+混合状態では、$r_k$ と $\delta_k$ の値が運動量の選び方にもよる。
+以下では、本稿の運動量 $p = v' - (z'/z)v$ で求めた値を $r_k$、$\delta_k$ と書き、先行研究と同じ $\tilde p = v'$ で求めた値を $\tilde r_k$、$\tilde\delta_k$ と書く（付録 \ref{app:lit}）。
+純度 $\operatorname{Tr}\rho^2$ は運動量の選び方によらない。
+
+はじめに指数 $\nu$ を変えた。
+図~\ref{fig:deconu} に $\kappa = 1$ で $\nu$ を変えた結果を、表~\ref{tab:deco} に $\Nx = 15$ での値を示す。
+$\nu$ が大きいほど、純粋な場合と比べて $r_k$ と $\tilde r_k$ の増え方は遅い。
+$\Nx = 12$ から $15$ での傾きは、$\nu = 1, 3, 5$ で $r_k$ が $1.00, 0.75, 0.25$、$\tilde r_k$ が $2.00, 1.75, 1.25$ であり、$\nu = 3, 5$ では \eqref{eq:D-rslope} と一致した。
+
+ディスコードは $\nu$ によって増え続ける場合と 0 に近づく場合に分かれる。
+$\nu = 5$ では、同じ状態に対して $\delta_k$ は 0 に近づき、$\tilde\delta_k$ は増え続ける。
+\eqref{eq:D-threshold} の見積もりどおり、分かれ目の $\nu$ が 2 つの変数で異なるためである。
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\linewidth]{decoherence_nu.png}
+\caption{結合の指数 $\nu$ を変えた場合の de Sitter での時間発展（$\kappa = 1$）。左の列は本稿の変数での $r_k$ と $\delta_k$、右の列は交差項のない変数での $\tilde r_k$ と $\tilde\delta_k$ である。点線（pure）は環境のない純粋な場合を示す。}\label{fig:deconu}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{de Sitter でデコヒーレンスを入れた場合の $\Nx = 15$ での値。$r_k$ と $\delta_k$ は本稿の変数、$\tilde r_k$ と $\tilde\delta_k$ は交差項のない変数での値である。ディスコードの単位はビットである。}\label{tab:deco}
+\begin{tabular}{llrrrrr}
+\toprule
+$\nu$ & $\kappa$ & $\operatorname{Tr}\rho^2$ & $r_k$ & $\delta_k$ & $\tilde r_k$ & $\tilde\delta_k$ \\
+\midrule
+\multicolumn{2}{l}{環境なし} & 1 & 15.000 & 42.72 & 30.000 & 86.00 \\
+1 & 1 & $0.270$ & 14.686 & 40.13 & 29.686 & 83.41 \\
+3 & 1 & $1.5\times10^{-7}$ & 11.086 & 19.20 & 26.086 & 62.48 \\
+5 & 1 & $4.0\times10^{-20}$ & 3.867 & $3.3\times10^{-7}$ & 18.867 & 20.78 \\
+7 & 1 & $5.5\times10^{-33}$ & 3.474 & $< 10^{-12}$ & 11.526 & $5.5\times10^{-7}$ \\
+\midrule
+5 & $10^{-2}$ & $4.3\times10^{-16}$ & 6.154 & $3.3\times10^{-3}$ & 21.154 & 34.07 \\
+5 & $10^{-4}$ & $4.3\times10^{-12}$ & 8.457 & 4.23 & 23.457 & 47.36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+次に強さ $\kappa$ を変えた。
+図~\ref{fig:decokappa} に $\nu = 5$ で $\kappa$ を変えた結果を示す。
+$\kappa$ を小さくすると純度が下がり始める時刻は遅れるが、その後の純度の下がり方は変わらない。
+この時刻は次のように見積もれる。
+環境による $\gamma_{11}$ の補正は $\kappa^2$ に比例するので、$\kappa \ll 1$ では純粋な場合の値 $\gamma_{11} \simeq (a/a_*)^2$ を使ってよい。
+これを \eqref{eq:D-det} に入れて積分すると、$2 < \nu < 8$ では
+\begin{equation}
+\det\gamma - 1 \simeq \frac{2\kappa^2}{\nu - 2}\,e^{(\nu-2)(\Nx)} \label{eq:R-det}
+\end{equation}
+となるので、純度が $1/2$ になる時刻は
+\begin{equation}
+\Nx \simeq \frac{1}{\nu - 2}\left(\ln\frac{\nu-2}{2} + 2\ln\frac1\kappa\right) \label{eq:R-ndec}
+\end{equation}
+である。
+$\nu = 5$ での値は $\kappa = 10^{-2}$ で $3.21$、$\kappa = 10^{-4}$ で $6.28$ であり、数値解の $3.20$、$6.28$ と $0.01$ 以内で一致した。
+$\delta_k$ は純度が下がり始める時刻のあたりで最大になり、その後減る。最大値は $\kappa = 10^{-2}$ で $7.1$ ビット、$\kappa = 10^{-4}$ で $16.0$ ビットであった。
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{decoherence_kappa.png}
+\caption{結合の強さ $\kappa$ を変えた場合の de Sitter での時間発展（$\nu = 5$）。左から、純度、本稿の変数での $\delta_k$、交差項のない変数での $\tilde\delta_k$ である。点線（pure）は環境のない純粋な場合を示す。}\label{fig:decokappa}
+\end{figure}
+
+最後に 2 つのパラメータを同時に振り、ディスコードが残る範囲を調べた。
+$0 \le \nu \le 8$、$10^{-4} \le \kappa \le 10$ の 3321 点で解いた結果を図~\ref{fig:decomap} に示す。
+ディスコードが 1 ビットになる線は、時間がたつにつれて $\nu = 4$（$\delta_k$）と $\nu = 6$（$\tilde\delta_k$）の縦線に近づく。
+
+有限の時刻でのこの線の位置も見積もれる。
+$\sigma$ と $\det\gamma$ が 1 より十分大きいとき、\eqref{eq:D-disc} は比 $\sigma/\det\gamma$ だけで決まり、1 ビットになるのは $\sigma/\det\gamma = 1.10$ のときである。
+$\kappa \ll 1$ では、$\sigma$ に純粋な場合の値（本稿の変数で $e^{2(\Nx)}/2$、交差項のない変数で $e^{4(\Nx)}/2$）を、$\det\gamma$ に \eqref{eq:R-det} を用いて
+\begin{equation}
+\nu \simeq \nu_c + \frac{1}{\Nx}\ln\frac{\nu - 2}{4.41\,\kappa^2},\qquad
+\nu_c = \begin{cases} 4 & (\delta_k)\\ 6 & (\tilde\delta_k)\end{cases} \label{eq:R-boundary}
+\end{equation}
+を得る。
+$\kappa = 10^{-4}$ と $10^{-2}$ について $\Nx = 10, 15, 30$ で比べると、数値解との差は $0.01$ 以下であった。
+例えば $\kappa = 10^{-4}$、$\Nx = 15$ では、$\delta_k$ の線は数値解も \eqref{eq:R-boundary} も $\nu = 5.21$ にある。
+$\kappa$ によるずれは $1/(\Nx)$ に比例して小さくなる。
+したがって、時間が十分たった後にディスコードが残るかどうかは $\nu$ だけで決まる。$\kappa$ が変えるのは、純度とディスコードが純粋な場合から離れ始める時刻である。
+有限の時刻では $\nu > \nu_c$ でも $\kappa$ が小さければディスコードは大きいまま残る。
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{decoherence_map.png}
+\caption{結合の指数 $\nu$ と強さ $\kappa$ を振った結果。色は $\Nx = 15$ での値で、左から、純度の常用対数、本稿の変数での $\delta_k$、交差項のない変数での $\tilde\delta_k$ である。黒い線はディスコードが 1 ビットになる位置を、$\Nx = 10$（点線）、$15$（実線）、$30$（破線）について示す。灰色の縦線（asymptotic boundary）は時間が十分たった後の境の見積もりで、左から $\nu = 2, 4, 6$ である。左の図の $\nu = 2$ は、$\nu$ がこれより大きいと純度が 0 に向かって下がり続ける境を示す。}\label{fig:decomap}
+\end{figure}
+
+これらの数値は次の 2 つの方法で検算した。
+方程式は $\gamma$ について線形なので、$\gamma$ は純粋な場合の値に $\kappa^2$ に比例する項を足したものになる。
+1 つ目の検算では、この項を微分方程式を解かずに数値積分で求め、数値解と比べた。
+$\nu = 0, 2, 4, 6, 8$、$\kappa = 10^{-4}, 10^{-2}, 1, 10$、$\Nx = 10, 15, 30$ の 60 点で、$\gamma$ の各成分と $\det\gamma - 1$ の相対差は最大 $2.0\times10^{-8}$ であった。
+2 つ目の検算では、同じ 60 点で相対許容誤差を $10^{-10}$ から $10^{-12}$ に変えた。値の差は、$r_k$、$\tilde r_k$ と $10^{-4}$ ビット以上のディスコードで相対差 $6.6\times10^{-9}$ 以下、$10^{-4}$ ビット未満のディスコードで絶対差 $5.7\times10^{-14}$ ビット以下であった。
+
 \section{考察}
 \subsection{\texorpdfstring{$g$}{g} の形による分類}
 \eqref{eq:r}--\eqref{eq:theta} に入る背景の量は $q$ と $g$ だけである。
@@ -336,7 +435,7 @@ USR の 8 e-fold 前 & 15.000 & 22.492 & $-7.49$ \\
 \begin{itemize}
 \item $g$ が 1 から離れた一定値をとる場合。$\epsilon_2$ が $-6$ 以外の一定値をとる constant-roll がこれに当たる。
 \item $g$ が振動する場合。音速が振動する模型であり、Liu ら~\cite{Liu2026} が量子情報の量で調べている。同論文の要旨はディスコードを扱っていない。
-\item 環境との相互作用で状態が混合になる場合。方程式と de Sitter での見積もりを付録 \ref{app:deco} に示す。
+\item de Sitter 以外の背景で、環境との相互作用により状態が混合になる場合。de Sitter での結果を \ref{sec:deco} 節に示す。
 \item 2 次の作用の外の効果。多成分の場（等曲率ゆらぎ）、Bunch--Davies 以外の初期状態、非ガウス性がこれに当たる。非ガウス性は 3 次の作用を要するので、本稿の枠組みでは計算できない。USR が局所型の $f_{\mathrm{NL}} = 5/2$ を生むこと~\cite{Namjoo2013}、USR から SR への移行が滑らかならこの値が消えること~\cite{Cai2018} が知られている。
 \end{itemize}
 
@@ -349,7 +448,8 @@ USR の 8 e-fold 前 & 15.000 & 22.492 & $-7.49$ \\
 超ホライズンでは $g$ の符号が $\varphi_k$ の安定点を決め、$g > 0$ では $r_k$ は $g$ の積分だけ増え、$g < 0$ の区間では $\varphi_k$ が回る間に $r_k$ が減る。
 USR を含む模型では、USR の前に出る $k$ の終点の $r_k$ は de Sitter より 6.6〜10.1 小さかった。USR の間に出る $k$ では逆に 1.04 大きく、先行研究~\cite{Raveendran2022} の数値結果と整合する。
 音速の段差では $r_k$ が $\frac12\ln(c_{s,1}/c_{s,2})$ だけ一度に増えるが、この値は演算子の定義に依存し、$\omega = k$ では $\ln(c_{s,1}/c_{s,2})$ となる。
-すべての数値解は厳密解と $10^{-10}$ 程度で、Mukhanov--Sasaki 方程式の直接の解と $10^{-7}$ 以下で一致した。
+de Sitter で環境との相互作用を入れると、時間が十分たった後にディスコードが残るかどうかは結合の指数 $\nu$ だけで決まる。その境は運動量の選び方により、本稿の変数では $\nu = 4$、先行研究の変数では $\nu = 6$ である。結合の強さ $\kappa$ は、デコヒーレンスが現れる時刻を変える。
+純粋状態の数値解はすべて、厳密解と $10^{-10}$ 程度で、Mukhanov--Sasaki 方程式の直接の解と $10^{-7}$ 以下で一致した。
 
 \appendix
 \section{導出}\label{app:deriv}

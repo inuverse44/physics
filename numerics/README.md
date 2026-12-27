@@ -9,11 +9,13 @@ cargo build --release
 ./target/release/desitter                                # out/desitter.csv、out/summary_desitter.txt
 ./target/release/inflation m2phi2 1e-10                  # out/<model>.csv、out/summary_<model>.txt（model: m2phi2 | starobinsky（R²）| starobinsky92 | eps_usr | eps_usr_long（eps_usr を出てから 50 e-fold 後まで）| starobinsky_usr（R² に V 一定の区間）| eps_usr_in（USR の間に出る k）| eps_usr_early（USR の 8 e-fold 前に出る k）| cs_const | cs_step | cs_none、引数 2 は rtol。eps_usr_in・eps_usr_early は Raveendran ら 2022 との比較用、tex/models.tex の 6.2 節）
 ./target/release/exact_c -2                              # z'/z = −c/η の厳密解との比べ（c = 1 が de Sitter、−2 が厳密な USR）
-./target/release/decoherence check                       # デコヒーレンスの検算（ADR 001 の 4 つと、源の項の求積による検算）。out/summary_decoherence_check.txt
+./target/release/decoherence check                       # デコヒーレンスの検算（ADR 001 の 4 つと、源の項の求積、振った範囲の求積と許容誤差による検算）。out/summary_decoherence_check.txt
 ./target/release/decoherence run 5 1                     # de Sitter で p = 5、k_Γ/k = 1。out/decoherence_ds_p5_kappa1.csv（_lit の列は交差項のない表示、tex/models.tex の付録 B）
+./target/release/decoherence scan                        # p = 0〜8、k_Γ/k = 1e-4〜10 の 3321 点。out/decoherence_ds_scan.csv（約 25 秒、4 スレッド）
 uv run -q --with matplotlib python -I plot_desitter.py   # fig/desitter.png
 uv run -q --with matplotlib python -I plot_figures.py      # fig/rpt_<model>.png・discord_models.png・compare_models.png
 uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.png（記事の図：article_models.png に ε_H・ε_2・δ、article_potentials.png にポテンシャル）
+uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.png・decoherence_kappa.png・decoherence_map.png（先に run を p = 1, 3, 5, 7 の k_Γ/k = 1 と、p = 5 の k_Γ/k = 0.01, 0.0001 で、続けて scan を実行する。図では p を ν、k_Γ/k を κ と書く）
 ```
 
 ## 中身
@@ -27,6 +29,7 @@ uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.
 | `src/bin/check_rotation.rs` | USR で φ が π/2 から π/4 へ回る間の r の減少を、保存量 e^{2r} sin2φ による予想と比べる。`./target/release/check_rotation out/starobinsky92.csv 3.3`（2 つ目の引数は USR の始まりの N − N_exit。その 0.3 e-fold 前の行を USR 直前の値として使う）。tex/models.tex の付録 A.5 の表の数値 |
 | `src/bin/decoherence.rs` | 環境と相互作用する状態を共分散行列で解く（de Sitter、docs/adr/001）。純度・r・φ・ディスコードを 2 つの正準表示で出す |
 | `plot_desitter.py`・`plot_figures.py` | CSV を読み、数値解（青の実線）と比べる相手（黒の点線）を重ねて描く |
+| `plot_decoherence.py` | デコヒーレンスの 3 枚の図（tex/models.tex の「環境との相互作用」の節） |
 
 ## 結果（2026-12-03、k = 1、−kη = 10² → 10⁻²⁰）
 
@@ -79,3 +82,10 @@ uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.
 - starobinsky_usr：R² の V に、V が一定の区間 [φ1, φ1 + L] を挟む（ψ = φ − clip(φ − φ1)、V = V_R²(ψ)、端は幅 1e−4 でなめらかに）。φ1 = 5.03、L = 0.00962（入る時の |φ_N|/3 ≈ 0.0096 のすぐ手前）。USR（ε₂ < −3）は出てから 3.11〜4.98 e-fold、ε_H の最小 5.6e−9
   - 区間を出ると ε_H がスローロールの値に戻り、そのとき ε₂ が最大 +23 になる。終わりの r = 53.660（de Sitter 49.288、区間なしの R² 54.116）。rtol 1e−8・1e−10・1e−12 で 2e−7 以内、Mukhanov–Sasaki 直接との r の相対差 4e−8
   - L のわずかな違いで結果が大きく変わる：0.0094→USR 2.0 e-fold、0.0096 を越えると場がほぼ止まり、USR の後に数十 e-fold 余分にかかる
+
+## 結果：デコヒーレンス（2026-12-27、de Sitter、decoherence）
+
+- 数値と図は tex/models.tex の「環境との相互作用」の節。r とディスコードは運動量の選び方（表示）で変わるので、どちらの値かを必ず書く
+- 時間が十分たった後にディスコードが残る境：今の表示で p = 4、交差項のない表示で p = 6。k_Γ/k は境の位置を 1/(N − N_exit) に比例してずらす
+- N − N_exit = 15、p = 5、k_Γ/k = 1：純度 4.0e−20、δ = 3.3e−7 ビット（今の表示）、20.78 ビット（交差項のない表示）
+- δ の丸め誤差は約 1e−14 ビット。それより小さい値は 0 や負になるので、図では 1e−4 未満を切り捨てる

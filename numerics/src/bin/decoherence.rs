@@ -631,6 +631,181 @@ fn run_checks() -> std::io::Result<bool> {
         );
     }
 
+    {
+        let (r0, phi0) = ds_exact_r_phi((-n0).exp());
+        let y0 = gamma_from_r_phi(r0, phi0);
+        let nus = [0.0_f64, 2.0, 4.0, 6.0, 8.0];
+        let kappas = [1e-4_f64, 1e-2, 1.0, 10.0];
+        let ns = [10.0_f64, 15.0, 30.0];
+        let mut max_rel = 0.0f64;
+        let mut worst = String::new();
+        let i_unit = |nu: f64, q: f64, n: f64, panels: usize| -> (f64, f64, f64) {
+            let i11 = gl8_integrate(
+                |np| {
+                    let qp = (-np).exp();
+                    let s = 2.0 * qp.powf(4.0 - nu);
+                    let m1 = m1_kernel(q, qp);
+                    s * m1 * m1
+                },
+                0.0,
+                n,
+                panels,
+            );
+            let i12 = gl8_integrate(
+                |np| {
+                    let qp = (-np).exp();
+                    let s = 2.0 * qp.powf(4.0 - nu);
+                    let m1 = m1_kernel(q, qp);
+                    let m2 = m2_kernel(q, qp);
+                    s * m1 * m2
+                },
+                0.0,
+                n,
+                panels,
+            );
+            let i22 = gl8_integrate(
+                |np| {
+                    let qp = (-np).exp();
+                    let s = 2.0 * qp.powf(4.0 - nu);
+                    let m2 = m2_kernel(q, qp);
+                    s * m2 * m2
+                },
+                0.0,
+                n,
+                panels,
+            );
+            (i11, i12, i22)
+        };
+        for &nu in &nus {
+            let mut quad_data = Vec::with_capacity(ns.len());
+            for &n in &ns {
+                let q = (-n).exp();
+                let pure = [1.0 + 1.0 / (q * q), -1.0 / q, 1.0];
+                let panels = (n * 32.0).ceil() as usize;
+                let (i11, i12, i22) = i_unit(nu, q, n, panels);
+                let c2 = gl8_integrate(
+                    |np| {
+                        let qp = (-np).exp();
+                        let s0 = 2.0 * qp.powf(4.0 - nu);
+                        s0 * (1.0 + 1.0 / (qp * qp))
+                    },
+                    0.0,
+                    n,
+                    panels,
+                );
+                let c4 = gl8_integrate(
+                    |np| {
+                        let qp = (-np).exp();
+                        let s0 = 2.0 * qp.powf(4.0 - nu);
+                        let inner_panels = ((np * 8.0).ceil() as usize).max(4);
+                        let i11_np = gl8_integrate(
+                            |npp| {
+                                let qpp = (-npp).exp();
+                                let s = 2.0 * qpp.powf(4.0 - nu);
+                                let m1 = m1_kernel(qp, qpp);
+                                s * m1 * m1
+                            },
+                            0.0,
+                            np,
+                            inner_panels,
+                        );
+                        s0 * i11_np
+                    },
+                    0.0,
+                    n,
+                    (n * 8.0).ceil() as usize,
+                );
+                quad_data.push((pure, i11, i12, i22, c2, c4));
+            }
+            for &kappa in &kappas {
+                let k2 = kappa * kappa;
+                let k4 = k2 * k2;
+                let cov = integrate_cov_to(n0, y0, &ns, nu, kappa, 1.0, 1e-10);
+                for (idx, &(n, g, _)) in cov.iter().enumerate() {
+                    let (pure, i11, i12, i22, c2, c4) = quad_data[idx];
+                    let expected = [
+                        pure[0] + k2 * i11,
+                        pure[1] + k2 * i12,
+                        pure[2] + k2 * i22,
+                        k2 * c2 + k4 * c4,
+                    ];
+                    let names = ["g11", "g12", "g22", "det-1"];
+                    for j in 0..4 {
+                        let rel = ((g[j] - expected[j]) / expected[j]).abs();
+                        if rel > max_rel {
+                            max_rel = rel;
+                            worst = format!("nu={nu},k={kappa},N={n},{}", names[j]);
+                        }
+                    }
+                }
+            }
+        }
+        record(
+            "check6_scan_quadrature",
+            &format!("max_rel={max_rel:.3e} ({worst})"),
+            "<= 1e-7",
+            max_rel <= 1e-7,
+        );
+    }
+
+    {
+        let (r0, phi0) = ds_exact_r_phi((-n0).exp());
+        let y0 = gamma_from_r_phi(r0, phi0);
+        let nus = [0.0_f64, 2.0, 4.0, 6.0, 8.0];
+        let kappas = [1e-4_f64, 1e-2, 1.0, 10.0];
+        let ns = [10.0_f64, 15.0, 30.0];
+        let obs = |n: f64, g: &[f64; 4]| -> [f64; 4] {
+            let q = (-n).exp();
+            let (r, _, _) = gamma_to_r_phi(g);
+            let d = discord_cov(g);
+            let gl = gamma_to_lit(g, 1.0 / q);
+            let (rl, _, _) = gamma_to_r_phi(&gl);
+            let dl = discord_cov(&gl);
+            [d, dl, r, rl]
+        };
+        let mut max_rel_10_12 = 0.0f64;
+        let mut max_rel_8_12 = 0.0f64;
+        let mut max_abs_small_10_12 = 0.0f64;
+        let mut worst = String::new();
+        let mut worst_small = String::new();
+        let obs_names = ["d", "dl", "r", "rl"];
+        for &nu in &nus {
+            for &kappa in &kappas {
+                let c8 = integrate_cov_to(n0, y0, &ns, nu, kappa, 1.0, 1e-8);
+                let c10 = integrate_cov_to(n0, y0, &ns, nu, kappa, 1.0, 1e-10);
+                let c12 = integrate_cov_to(n0, y0, &ns, nu, kappa, 1.0, 1e-12);
+                for i in 0..ns.len() {
+                    let o8 = obs(c8[i].0, &c8[i].1);
+                    let o10 = obs(c10[i].0, &c10[i].1);
+                    let o12 = obs(c12[i].0, &c12[i].1);
+                    for j in 0..4 {
+                        if j < 2 && o12[j] < 1e-4 {
+                            let abs10 = (o10[j] - o12[j]).abs();
+                            if abs10 > max_abs_small_10_12 {
+                                max_abs_small_10_12 = abs10;
+                                worst_small = format!("nu={nu},k={kappa},N={},{}", ns[i], obs_names[j]);
+                            }
+                        } else {
+                            let rel10 = ((o10[j] - o12[j]) / o12[j]).abs();
+                            let rel8 = ((o8[j] - o12[j]) / o12[j]).abs();
+                            if rel10 > max_rel_10_12 {
+                                max_rel_10_12 = rel10;
+                                worst = format!("nu={nu},k={kappa},N={},{}", ns[i], obs_names[j]);
+                            }
+                            max_rel_8_12 = max_rel_8_12.max(rel8);
+                        }
+                    }
+                }
+            }
+        }
+        record(
+            "check7_scan_rtol",
+            &format!("max_rel_10_12={max_rel_10_12:.3e} ({worst}), max_rel_8_12={max_rel_8_12:.3e}, max_abs_small_10_12={max_abs_small_10_12:.3e} ({worst_small})"),
+            "rel <= 1e-6 / abs_small <= 1e-10",
+            max_rel_10_12 <= 1e-6 && max_abs_small_10_12 <= 1e-10,
+        );
+    }
+
     fs::create_dir_all("out")?;
     let mut o = BufWriter::new(File::create("out/summary_decoherence_check.txt")?);
     for line in &lines {
@@ -639,6 +814,84 @@ fn run_checks() -> std::io::Result<bool> {
     }
     o.flush()?;
     Ok(all_ok)
+}
+
+fn run_scan(rtol: f64) -> std::io::Result<()> {
+    let t0 = std::time::Instant::now();
+    let n0 = -(100.0_f64).ln();
+    let q0 = (-n0).exp();
+    let (r0, phi0) = ds_exact_r_phi(q0);
+    let y0 = gamma_from_r_phi(r0, phi0);
+    let targets = [10.0_f64, 15.0, 30.0];
+    let n_nu = 81usize;
+    let n_k = 41usize;
+    let n_threads = 4usize;
+
+    let chunk_rows = (n_nu + n_threads - 1) / n_threads;
+    let mut chunks: Vec<Vec<String>> = vec![Vec::new(); n_threads];
+
+    let err: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+    std::thread::scope(|s| {
+        for (tid, out_chunk) in chunks.iter_mut().enumerate() {
+            let start = tid * chunk_rows;
+            let end = (start + chunk_rows).min(n_nu);
+            let err_ref = &err;
+            s.spawn(move || {
+                for i in start..end {
+                    let nu = i as f64 / 10.0;
+                    for j in 0..n_k {
+                        let log10_k = -4.0 + j as f64 / 8.0;
+                        let kappa = 10.0_f64.powf(log10_k);
+                        let res = integrate_cov_to(n0, y0, &targets, nu, kappa, 1.0, rtol);
+                        for (n, g, _) in res {
+                            let q = (-n).exp();
+                            let d = g[3];
+                            let purity = 1.0 / (1.0 + d);
+                            let (r, _, _) = gamma_to_r_phi(&g);
+                            let disc = discord_cov(&g);
+                            let gl = gamma_to_lit(&g, 1.0 / q);
+                            let (rl, _, _) = gamma_to_r_phi(&gl);
+                            let disc_l = discord_cov(&gl);
+                            let vals = [nu, log10_k, kappa, n, d, purity, r, disc, rl, disc_l];
+                            if vals.iter().any(|v| !v.is_finite()) {
+                                let mut guard = err_ref.lock().unwrap();
+                                if guard.is_none() {
+                                    *guard = Some(format!("non-finite value at nu={nu}, log10_kappa={log10_k}, N={n}"));
+                                }
+                                return;
+                            }
+                            out_chunk.push(format!(
+                                "{:.15e},{:.15e},{:.15e},{:.15e},{:.15e},{:.15e},{:.15e},{:.15e},{:.15e},{:.15e}",
+                                vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], vals[6], vals[7], vals[8], vals[9]
+                            ));
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    if let Some(msg) = err.into_inner().unwrap() {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, msg));
+    }
+
+    fs::create_dir_all("out")?;
+    let path = "out/decoherence_ds_scan.csv";
+    let mut w = BufWriter::new(File::create(path)?);
+    writeln!(
+        w,
+        "nu,log10_kappa,kappa,n_after_exit,det_minus_1,purity,r,discord,r_lit,discord_lit"
+    )?;
+    let mut rows = 0usize;
+    for chunk in chunks {
+        for line in chunk {
+            writeln!(w, "{line}")?;
+            rows += 1;
+        }
+    }
+    w.flush()?;
+    println!("wrote {path} ({rows} rows) in {:.2}s", t0.elapsed().as_secs_f64());
+    Ok(())
 }
 
 fn main() -> ExitCode {
@@ -664,8 +917,16 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        "scan" => {
+            let rtol: f64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1e-10);
+            if let Err(e) = run_scan(rtol) {
+                eprintln!("{e}");
+                return ExitCode::FAILURE;
+            }
+            ExitCode::SUCCESS
+        }
         _ => {
-            eprintln!("usage: decoherence run <p> <kappa> [N_end=15] [rtol=1e-10] | decoherence check");
+            eprintln!("usage: decoherence run <p> <kappa> [N_end=15] [rtol=1e-10] | decoherence check | decoherence scan [rtol=1e-10]");
             ExitCode::FAILURE
         }
     }
