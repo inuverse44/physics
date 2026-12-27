@@ -7,7 +7,7 @@ Martin & Vennin (2016) のスクイーズパラメータの方程式 (30)–(32)
 ```bash
 cargo build --release
 ./target/release/desitter                                # out/desitter.csv、out/summary_desitter.txt
-./target/release/inflation m2phi2 1e-10                  # out/<model>.csv、out/summary_<model>.txt（model: m2phi2 | starobinsky（R²）| starobinsky92 | eps_usr | eps_usr_long（eps_usr を出てから 50 e-fold 後まで）| starobinsky_usr（R² に V 一定の区間）| eps_usr_in（USR の間に出る k）| eps_usr_early（USR の 8 e-fold 前に出る k）| cs_const | cs_step | cs_none、引数 2 は rtol。eps_usr_in・eps_usr_early は Raveendran ら 2022 との比較用、tex/models.tex の「ホライズンを出る時期の影響」の節）
+./target/release/inflation m2phi2 1e-10                  # out/<model>.csv、out/summary_<model>.txt（model: m2phi2 | starobinsky（R²）| starobinsky92 | eps_usr | eps_usr_long（eps_usr を出てから 50 e-fold 後まで）| starobinsky_usr（R² に V 一定の区間）| eps_usr_in（USR の間に出る k）| eps_usr_early（USR の 8 e-fold 前に出る k）| cs_const | cs_step | cs_none、引数 2 は rtol。eps_usr_in・eps_usr_early は Raveendran ら 2022 との比較用、tex/models.tex の「ホライズンを出る時期による違い」の節）
 ./target/release/exact_c -2                              # z'/z = −c/η の厳密解との比べ（c = 1 が de Sitter、−2 が厳密な USR）
 ./target/release/decoherence check                       # デコヒーレンスの検算（ADR 001 の 4 つと、源の項の求積、振った範囲の求積と許容誤差による検算）。out/summary_decoherence_check.txt
 ./target/release/decoherence run 5 1                     # de Sitter で p = 5、k_Γ/k = 1。out/decoherence_ds_p5_kappa1.csv（_lit の列は交差項のない表示、tex/models.tex の付録 C）
@@ -32,10 +32,10 @@ uv run -q --with matplotlib --with numpy python -I plot_squeezing_models.py  # f
 | `src/models.rs` | 背景のモデルの定義（V(φ) か ε_H(N)）。inflation と decoherence の両方から使う |
 | `src/bin/inflation.rs` | `src/models.rs` のモデルを選び、背景とスクイーズを N で一緒に解く。ヤコビアンは中心差分 |
 | `src/bin/exact_c.rs` | g < 0 の検算。厳密な USR（z ∝ η²）の解析解と比べる |
-| `src/bin/check_rotation.rs` | USR で φ が π/2 から π/4 へ回る間の r の減少を、保存量 e^{2r} sin2φ による予想と比べる。`./target/release/check_rotation out/starobinsky92.csv 3.3`（2 つ目の引数は USR の始まりの N − N_exit。その 0.3 e-fold 前の行を USR 直前の値として使う）。tex/models.tex の付録「USR の開始後に r_k が減る量」の表の数値 |
+| `src/bin/check_rotation.rs` | USR で φ が π/2 から π/4 へ回る間の r の減少を、保存量 e^{2r} sin2φ による予想と比べる。`./target/release/check_rotation out/starobinsky92.csv 3.3`（2 つ目の引数は USR の始まりの N − N_exit。その 0.3 e-fold 前の行を USR 直前の値として使う）。tex/models.tex の付録「USR 期の開始後における r_k の減少量」の表の数値 |
 | `src/bin/decoherence.rs` | 環境と相互作用する状態を共分散行列で解く（de Sitter は docs/adr/001、ポテンシャルのモデルは docs/adr/002）。純度・r・φ・ディスコードを 2 つの正準表示で出す |
 | `plot_desitter.py`・`plot_figures.py` | CSV を読み、数値解（青の実線）と比べる相手（黒の点線）を重ねて描く |
-| `plot_decoherence.py`・`plot_decoherence_model.py` | デコヒーレンスの図（tex/models.tex の「環境がある場合の結果」） |
+| `plot_decoherence.py`・`plot_decoherence_model.py` | デコヒーレンスの図（tex/models.tex の「環境との相互作用がある場合の結果」） |
 | `check_decoherence_model.py` | ポテンシャルのモデルの検算。背景も含めて scipy で解き直し、過去向きの基本解と源の積分で γ を求めて比べる |
 
 ## 結果（2026-12-03、k = 1、−kη = 10² → 10⁻²⁰）
@@ -92,14 +92,14 @@ uv run -q --with matplotlib --with numpy python -I plot_squeezing_models.py  # f
 
 ## 結果：デコヒーレンス（2026-12-27、de Sitter、decoherence）
 
-- 数値と図は tex/models.tex の「環境がある場合の結果」の「de Sitter 時空の場合」の節。r とディスコードは運動量の選び方（表示）で変わるので、どちらの値かを必ず書く
+- 数値と図は tex/models.tex の「環境との相互作用がある場合の結果」の「de Sitter 時空」の節。r とディスコードは運動量の選び方（表示）で変わるので、どちらの値かを必ず書く
 - 時間が十分たった後にディスコードが残る境：今の表示で p = 4、交差項のない表示で p = 6。k_Γ/k は境の位置を 1/(N − N_exit) に比例してずらす
 - N − N_exit = 15、p = 5、k_Γ/k = 1：純度 4.0e−20、δ = 3.3e−7 ビット（今の表示）、20.78 ビット（交差項のない表示）
 - δ の丸め誤差は約 1e−14 ビット。それより小さい値は 0 や負になるので、図では 1e−4 未満を切り捨てる
 
 ## 結果：平らな区間のあるモデルのデコヒーレンス（2026-12-27、decoherence model）
 
-- 数値と図は tex/models.tex の「平らな区間がある場合の時間変化」と「インフレーション終了時に残る影響」の節。starobinsky_usr と、区間のない starobinsky を比べた
+- 数値と図は tex/models.tex の「平らな区間のある模型における時間変化」と「インフレーション終了時における平らな区間の影響」の節。starobinsky_usr と、区間のない starobinsky を比べた
 - 平らな区間の間は γ11 が小さくなり、純度の低下がほとんど止まる（p = 3、k_Γ/k = 0.1 の det γ − 1 は N − N_exit = 4〜6 で 0.61 のまま。区間なしでは 1.3 → 10.2）
 - 終点での δ の差（区間あり − 区間なし、k_Γ/k = 1）：環境なし −1.32 ビット、p = 1 で −1.27、p = 3 で +0.002。p が大きいと純度が後の時刻で決まり、区間の影響が消える
 - p = 7 では、Newton 法のヤコビアンに背景 → γ の結合を入れると N − N_exit ≈ 16 で収束しなくなり、刻みが縮み続けた。この結合は残差にだけ入れ、ヤコビアンからは外してある（解は変わらない）
