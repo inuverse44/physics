@@ -1015,7 +1015,7 @@ $\varphi_k \simeq \pi/2$ のときは $dr_k/dN = g$ なので、音速が一定�
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\linewidth]{cs_step.png}
-\caption{音速が $1$ から $0.1$ に低下する場合の $c_s$、$g$、$r_k$、$\delta_k$ の時間変化。点線は音速が $c_s = 1$ のまま変化しない場合の値、灰色の破線は音速が低下する時刻を示す。}\label{fig:csstep}
+\caption{音速が $1$ から $0.1$ に低下する場合の $c_s$、$g$、$r_k$、$\delta_k$ の時間変化。実線は音速が低下する場合の結果を示す。点線は音速が $c_s = 1$ のまま変化しない場合の値、灰色の破線は音速が低下する時刻を示す。}\label{fig:csstep}
 \end{figure}
 
 \subsection{演算子の定義による違い}\label{app:basis}
@@ -1029,14 +1029,14 @@ $\omega = k$ を用いると、ホライズンの外での $r_k$ は
 
 図~\ref{fig:basis} に、同じ状態を 2 つの定義で表した $r_k$ を示す。
 $c_s = 0.1$ で一定の場合、$\omega = k$ で定義した $r_k$ は、ホライズンの十分内側でも $0$ にならず $1.15$ である。
-2 つの定義の差は、ホライズンを出る前後で $1.02$ まで小さくなり、その後 $\rho = 1.151$ に戻る。
+2 つの定義の差は、ホライズンを出る直前（$\Nx = -0.36$）に最小値 $1.009$ まで小さくなり、その後 $\rho = 1.151$ に戻る。
 音速が $1$ から $0.1$ に低下する場合、音速が一定の場合に対する $r_k$ の増加量の差は、$\omega = k$ と定義したときには $2.304$ となる。
 この値は式~\eqref{eq:dr} の 2 倍の $\ln 10 = 2.303$ とほぼ一致する。
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\linewidth]{cs_basis.png}
-\caption{演算子の定義による $r_k$ の違い。上は $c_s = 0.1$ で一定の場合、下は $c_s$ が $1$ から $0.1$ に低下する場合である。左は 2 つの定義での $r_k$、右はその差を示す。右の点線は $\rho$ である。}\label{fig:basis}
+\caption{演算子の定義による $r_k$ の違い。上段は $c_s = 0.1$ で一定の場合、下段は $c_s$ が $1$ から $0.1$ に低下する場合の結果である。左列の実線は $\omega = c_s k$、破線は $\omega = k$ と定義したときの $r_k$ を示す。右列の実線（difference）はその差、点線は $\rho$ を示す。灰色の破線は音速が低下する時刻を示す。}\label{fig:basis}
 \end{figure}
 
 2 つの定義の関係は次のように導ける。
@@ -1064,7 +1064,7 @@ $a^\dagger(\eta_0)$ の係数は $\cosh\rho\,w_k + \sinh\rho\,u_k^*$ であり�
 \item $\varphi_k = \pi/2$：右辺は $\sinh^2(r_k + \rho)$ となり、$r_{(\omega=k)} = r_k + \rho$。ホライズンの外での結果である。
 \item $\varphi_k = 0$：右辺は $\sinh^2(r_k - \rho)$ となり、$r_{(\omega=k)} = |r_k - \rho|$。USR のように $g < 0$ の区間では、差の符号が逆になる。
 \end{itemize}
-ホライズンを出る前後では $\cos2\varphi_k$ が $-1$ に達していないので、差は $\rho$ より小さくなる。上で述べた $1.02$ はこれに当たる。
+ホライズンを出る前後では $\cos2\varphi_k$ が $-1$ に達していないので、差は $\rho$ より小さくなる。上で述べた最小値 $1.009$ はこれに当たる。
 音速が $1$ から $0.1$ に低下する場合、$\rho$ は低下の前には $0$、低下の後には $\tfrac12\ln10$ であり、$\omega = k$ と定義したときの増加量の差は $\tfrac12\ln10 + \tfrac12\ln10 = \ln10$ となる。
 
 \section{数値計算の検算}\label{app:check}

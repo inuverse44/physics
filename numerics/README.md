@@ -21,6 +21,7 @@ uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.
 uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.png・decoherence_kappa.png・decoherence_map.png（先に run を p = 1, 3, 5, 7 の k_Γ/k = 1 と、p = 5 の k_Γ/k = 0.01, 0.0001 で、続けて scan を実行する。図では p を ν、k_Γ/k を κ と書く）
 uv run -q --with matplotlib python -I plot_decoherence_model.py  # fig/decoherence_usr.png（上と同じ model の出力を読む）
 uv run -q --with matplotlib --with numpy python -I plot_models.py  # fig/models.png（ε_H・ε_2・δ_k）・potentials.png（ポテンシャル）。tex/models.tex の図で、データは plot_article.py と同じ（先に inflation を m2phi2・starobinsky・starobinsky_usr で実行する）
+uv run -q --with matplotlib --with numpy python -I plot_sound_speed.py  # fig/cs_step.png・cs_basis.png（tex/models.tex の付録 D の図。先に inflation を cs_const・cs_step・cs_none で実行する）
 uv run -q --with matplotlib --with numpy python -I plot_squeezing_models.py  # fig/squeezing_models.png（starobinsky・starobinsky_usr の g・φ_k・r_k）
 ```
 
@@ -77,7 +78,7 @@ uv run -q --with matplotlib --with numpy python -I plot_squeezing_models.py  # f
 
 - `inflation` の CSV に `r_k`・`discord_k` を足した。ω = c_s k の (r, φ, θ) から (v, p) に戻し、ω = k で読み直す（`r_in_k_basis`、近似なし）。summary に「ω = k の基底」の行
 - 2 つの基底は ρ = ½ln(1/c_s) の Bogoliubov 変換でつながる。超ホライズンでは向きがそろい、r_k = r + ρ
-- cs_const：ω = k では解き始め（q = 100）から r_k = 1.1513（真空がスクイーズされて見える）。出る前後で差が 1.02 まで減り、2 e-fold 後から 1.15129 に戻る。終点 r_k = 16.15129（ω = c_s k は 15.00000）
+- cs_const：ω = k では解き始め（q = 100）から r_k = 1.1513（真空がスクイーズされて見える）。出る直前（N − N_exit = −0.36）に差が最小値 1.009 まで減り（出る時点では 1.02）、2 e-fold 後から 1.15129 に戻る。終点 r_k = 16.15129（ω = c_s k は 15.00000）
 - cs_step：段差の前は差 0、後は 1.15129。終点 r_k = 17.30367 で、cs_none（14.99973）との差は 2.30394（見積もり ln10 = 2.30259）。rtol 1e−8・1e−12 で 4e−8 以内
 - δ は 2 つの基底で 3.32 bit 違う（≈ 2ρ/ln2）。c_s = 1 のモデルでは差 0
 - 図 `fig/cs_basis.png`：上が cs_const、下が cs_step。左は 2 つの基底の r、右はその差（CSV の r_k_minus_r）と ρ = ½ln(1/c_s)（CSV の rho、黒の点線）
