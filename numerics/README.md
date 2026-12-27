@@ -20,6 +20,7 @@ uv run -q --with matplotlib python -I plot_figures.py      # fig/rpt_<model>.png
 uv run -q --with matplotlib python -I plot_article.py      # fig/article_models.png（記事の図：article_models.png に ε_H・ε_2・δ、article_potentials.png にポテンシャル）
 uv run -q --with matplotlib python -I plot_decoherence.py  # fig/decoherence_nu.png・decoherence_kappa.png・decoherence_map.png（先に run を p = 1, 3, 5, 7 の k_Γ/k = 1 と、p = 5 の k_Γ/k = 0.01, 0.0001 で、続けて scan を実行する。図では p を ν、k_Γ/k を κ と書く）
 uv run -q --with matplotlib python -I plot_decoherence_model.py  # fig/decoherence_usr.png（上と同じ model の出力を読む）
+uv run -q --with matplotlib --with numpy python -I plot_models.py  # fig/models.png（ε_H・ε_2・δ_k）・potentials.png（ポテンシャル）。tex/models.tex の図で、データは plot_article.py と同じ（先に inflation を m2phi2・starobinsky・starobinsky_usr で実行する）
 uv run -q --with matplotlib --with numpy python -I plot_squeezing_models.py  # fig/squeezing_models.png（starobinsky・starobinsky_usr の g・φ_k・r_k）
 ```
 
