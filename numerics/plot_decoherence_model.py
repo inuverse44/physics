@@ -86,18 +86,18 @@ handles = [
     mpatches.Patch(facecolor=BAND, edgecolor="none"),
 ]
 labels = [
-    r"flat segment, $\kappa = 0.1$",
-    r"no flat segment, $\kappa = 0.1$",
-    r"flat segment, $\kappa = 0$",
+    r"Starobinsky + flat segment, $\kappa = 0.1$",
+    r"Starobinsky, $\kappa = 0.1$",
+    r"Starobinsky + flat segment, $\kappa = 0$",
     r"$\epsilon_2 < -3$",
 ]
 fig.legend(
     handles,
     labels,
     loc="upper center",
-    ncol=4,
+    ncol=2,
     frameon=False,
-    bbox_to_anchor=(0.5, 1.04),
+    bbox_to_anchor=(0.5, 1.06),
     handlelength=4,
 )
 fig.tight_layout()
